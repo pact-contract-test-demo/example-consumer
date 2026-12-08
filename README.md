@@ -1,67 +1,44 @@
 # Example Consumer
 
-See https://docs.pactflow.io/docs/workshops/ci-cd
+A React app that consumes the product API of [example-provider](https://github.com/pact-contract-test-demo/example-provider). Its Pact tests describe what the consumer expects from that API and write the expectations as a contract (pact) to `pacts/`.
 
-[![Build](https://github.com/pactflow/example-consumer/actions/workflows/build.yml/badge.svg)](https://github.com/pactflow/example-consumer/actions/workflows/build.yml)
+**Start with the [pact-broker](https://github.com/pact-contract-test-demo/pact-broker) repository:** it explains the overall concept, the CI flows and has step-by-step commands for a local and a remote Pact Broker.
 
-[![Pact Status](https://test.pactflow.io/pacts/provider/pactflow-example-provider/consumer/pactflow-example-consumer/latest/badge.svg?label=provider)](https://test.pactflow.io/pacts/provider/pactflow-example-provider/consumer/pactflow-example-consumer/latest) (latest pact)
+Originally based on [pactflow/example-consumer](https://github.com/pactflow/example-consumer), adapted to a self-hosted Pact Broker.
 
-[![Can I deploy Status](https://test.pactflow.io/pacticipants/pactflow-example-consumer/branches/main/latest-version/can-i-deploy/to-environment/production/badge)](https://test.pactflow.io/pacticipants/pactflow-example-consumer/branches/main/latest-version/can-i-deploy/to-environment/production/badge)
+## What to look at
 
-This is an example of a Node consumer using Pact to create a consumer driven contract, and sharing it via [PactFlow](https://pactflow.io).
+* [src/api.pact.spec.js](src/api.pact.spec.js): the consumer Pact test. It runs the API client against a Pact mock server and records the interactions as a pact.
+* [.github/workflows/build.yml](.github/workflows/build.yml) and the [Makefile](Makefile): a simple pipeline
+  * Test: run the Pact tests, which generate the pact
+  * Publish the pact to the Pact Broker, with the git commit as consumer version and the git branch
+  * `can-i-deploy`: ask the Pact Broker whether this version is compatible with the provider version in the target environment
+  * Deploy (only from `main`; just pretend) and `record-deployment`, so the Pact Broker knows which version runs where
 
-It is using a public tenant on PactFlow, which you can access [here](https://test.pactflow.io/) using the credentials `dXfltyFMgNOFZAxr8io9wJ37iUpY42M`/`O5AIZWxelWbLvqMd8PkAVycBJh2Psyg1`. The latest version of the Example Consumer/Example Provider pact is published [here](https://test.pactflow.io/pacts/provider/pactflow-example-provider/consumer/pactflow-example-consumer/latest).
+## Running the tests
 
-The project uses a Makefile to simulate a very simple build pipeline with two stages - test and deploy.
+```bash
+npm install
+npm run test:pact   # or: make test
+```
 
-* Test
-  * Run tests (including the pact tests that generate the contract)
-  * Publish pacts, associating the consumer version with the name of the current branch
-  * Check if we are safe to deploy to prod (ie. has the pact content been successfully verified)
-* Deploy (only from main)
-  * Deploy app (just pretend for the purposes of this example!)
-  * Record the deployment in the Pact Broker
+Publishing and `can-i-deploy` need a Pact Broker and these environment variables:
 
-## Usage
+* `PACT_BROKER_BASE_URL`: the URL of the Pact Broker, e.g. `http://localhost:9292`
+* `PACT_BROKER_USERNAME` / `PACT_BROKER_PASSWORD`: basic auth credentials
 
-See the [PactFlow CI/CD Workshop](https://github.com/pactflow/ci-cd-workshop).
+See [pact-broker/README-local.md](https://github.com/pact-contract-test-demo/pact-broker/blob/main/README-local.md) for a local broker.
 
 ## Running the application
 
-Start up the [provider](https://github.com/pactflow/example-provider/) (or another [compatible](https://docs.pactflow.io/docs/examples) provider) API by running `npm run start`.
-
-Open a separate terminal for the consumer.
-
-Before starting the consumer, create a `.env` file in the root of the project and set the URL to point to your running provider:
+Start the [provider](https://github.com/pact-contract-test-demo/example-provider) with `npm run start`. Then, in a separate terminal, create a `.env` file in the root of this project that points to the running provider:
 
 ```bash
 REACT_APP_API_BASE_URL=http://localhost:8080
 ```
 
-Then run:
+and start the consumer:
 
 ```bash
 npm run start
 ```
-
-### Pre-requisites
-
-**Software**:
-
-* Tools listed at: https://docs.pactflow.io/docs/workshops/ci-cd/set-up-ci/prerequisites/
-* A pactflow.io account with an valid [API token](https://docs.pactflow.io/#configuring-your-api-token)
-
-
-#### Environment variables
-
-To be able to run some of the commands locally, you will need to export the following environment variables into your shell:
-
-* `PACT_BROKER_TOKEN`: a valid [API token](https://docs.pactflow.io/#configuring-your-api-token) for PactFlow
-* `PACT_BROKER_BASE_URL`: a fully qualified domain name with protocol to your pact broker e.g. https://testdemo.pactflow.io
-
-### Usage
-
-#### Pact use case
-
-* `make test` - run the pact test locally
-* `make fake_ci` - run the CI process locally
