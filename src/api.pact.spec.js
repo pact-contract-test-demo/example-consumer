@@ -18,7 +18,7 @@ describe('API Pact test', () => {
       // Arrange
       const expectedProduct = {
         id: '10',
-        type: 'CREDIT_CARD',
+        payment_type: 'CREDIT_CARD',
         name: '28 Degrees'
       };
 
